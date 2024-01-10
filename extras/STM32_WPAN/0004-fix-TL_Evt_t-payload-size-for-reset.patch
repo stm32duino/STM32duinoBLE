@@ -1,4 +1,4 @@
-From f534d3f62f405156476ea56ea83b20c4e1117851 Mon Sep 17 00:00:00 2001
+From a5db69474321241bfda830b5952ec69ebeed0465 Mon Sep 17 00:00:00 2001
 From: Frederic Pillon <frederic.pillon@st.com>
 Date: Mon, 24 Jul 2023 10:55:20 +0200
 Subject: [PATCH 4/4] fix: TL_Evt_t payload size for reset
@@ -26,5 +26,5 @@ index 8e8c6cb..7452087 100644
  
  typedef PACKED_STRUCT
 -- 
-2.34.1
+2.43.0
 

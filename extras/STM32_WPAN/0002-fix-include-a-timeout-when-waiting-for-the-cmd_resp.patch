@@ -1,4 +1,4 @@
-From c8eb16c6412dc617e6e7d97fbedf86133557800f Mon Sep 17 00:00:00 2001
+From ee89e87a23c2dd1c36f77b8af32969f73d5e0ea6 Mon Sep 17 00:00:00 2001
 From: Frederic Pillon <frederic.pillon@st.com>
 Date: Thu, 13 Jul 2023 17:16:40 +0200
 Subject: [PATCH 2/4] fix: include a timeout when waiting for the cmd_resp
@@ -42,5 +42,5 @@ index daa988c..38dfb57 100644
  }
  
 -- 
-2.34.1
+2.43.0
 

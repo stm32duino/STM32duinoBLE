@@ -1,21 +1,21 @@
-From 3bce4e86b826f59faf048b8b140b4193a3c99cd5 Mon Sep 17 00:00:00 2001
+From bc7c54544ab2b002216d6443bfc9aa022d269ee7 Mon Sep 17 00:00:00 2001
 From: Frederic Pillon <frederic.pillon@st.com>
 Date: Wed, 10 Jan 2024 18:16:01 +0100
 Subject: [PATCH 1/4] chore: adapt STM32_WPAN sources
 
 Signed-off-by: Frederic Pillon <frederic.pillon@st.com>
 ---
- src/utility/STM32_WPAN/app_conf_default.h | 49 +++++++++++++++++++----
+ src/utility/STM32_WPAN/app_conf_default.h | 53 ++++++++++++++++++-----
  src/utility/STM32_WPAN/hw.h               | 13 +++++-
  src/utility/STM32_WPAN/hw_ipcc.c          |  4 +-
  src/utility/STM32_WPAN/shci.c             |  2 +
  src/utility/STM32_WPAN/shci_tl.c          | 17 ++++++++
  src/utility/STM32_WPAN/stm_list.c         |  6 ++-
  src/utility/STM32_WPAN/tl_mbox.c          |  6 +++
- 7 files changed, 85 insertions(+), 12 deletions(-)
+ 7 files changed, 86 insertions(+), 15 deletions(-)
 
 diff --git a/src/utility/STM32_WPAN/app_conf_default.h b/src/utility/STM32_WPAN/app_conf_default.h
-index 49b957b..706ef5f 100644
+index 41ed6f1..d2b68aa 100644
 --- a/src/utility/STM32_WPAN/app_conf_default.h
 +++ b/src/utility/STM32_WPAN/app_conf_default.h
 @@ -1,9 +1,9 @@
@@ -30,7 +30,7 @@ index 49b957b..706ef5f 100644
    ******************************************************************************
    * @attention
    *
-@@ -19,18 +19,40 @@
+@@ -19,19 +19,41 @@
  /* USER CODE END Header */
  
  /* Define to prevent recursive inclusion -------------------------------------*/
@@ -44,6 +44,7 @@ index 49b957b..706ef5f 100644
  #include "hw_conf.h"
  #include "hw_if.h"
  #include "ble_bufsize.h"
+ #include "ble_std.h"
 +#endif
  
  /******************************************************************************
@@ -73,7 +74,7 @@ index 49b957b..706ef5f 100644
  /**
   * Define Secure Connections Support
   */
-@@ -104,6 +126,7 @@
+@@ -105,6 +127,7 @@
  #define CFG_FW_SUBVERSION         (1)
  #define CFG_FW_BRANCH             (0)
  #define CFG_FW_BUILD              (0)
@@ -81,7 +82,18 @@ index 49b957b..706ef5f 100644
  
  /******************************************************************************
   * BLE Stack
-@@ -250,7 +273,7 @@
+@@ -159,9 +182,7 @@
+  * Number of allocated memory blocks
+  * This parameter is overwritten by the CPU2 with an hardcoded optimal value when the parameter CFG_BLE_OPTIONS has SHCI_C2_BLE_INIT_OPTIONS_LL_ONLY flag set
+  */
+-#define CFG_BLE_MBLOCK_COUNT          (BLE_MBLOCKS_CALC(CFG_BLE_PREPARE_WRITE_LIST_SIZE, \
+-                                       MAX(MAX(CFG_BLE_MAX_ATT_MTU, (HCI_EVENT_MAX_PARAM_LEN-7)), SM_MTU),\
+-                                       CFG_BLE_NUM_LINK))
++#define CFG_BLE_MBLOCK_COUNT          (BLE_MBLOCKS_CALC(CFG_BLE_PREPARE_WRITE_LIST_SIZE, CFG_BLE_MAX_ATT_MTU, CFG_BLE_NUM_LINK))
+ 
+ /**
+  * Enable or disable the Extended Packet length feature. Valid values are 0 or 1.
+@@ -253,7 +274,7 @@
   *          0: LE Power Class 2-3
   * other bits: complete with Options_extension flag
   */
@@ -90,7 +102,7 @@ index 49b957b..706ef5f 100644
  
  /**
   * BLE stack Options_extension flags to be configured with:
-@@ -305,7 +328,11 @@
+@@ -308,7 +329,11 @@
   * This parameter is considered by the CPU2 when CFG_BLE_OPTIONS has SHCI_C2_BLE_INIT_OPTIONS_EXT_ADV flag set
   */
  
@@ -103,7 +115,7 @@ index 49b957b..706ef5f 100644
  
   /* Maximum advertising data length (in bytes)
   * Range: 31 .. 1650 with limitation:
-@@ -314,7 +341,11 @@
+@@ -317,7 +342,11 @@
   * This parameter is considered by the CPU2 when CFG_BLE_OPTIONS has SHCI_C2_BLE_INIT_OPTIONS_EXT_ADV flag set
   */
  
@@ -116,7 +128,7 @@ index 49b957b..706ef5f 100644
  
   /* RF TX Path Compensation Value (16-bit signed integer). Units: 0.1 dB.
    * Range: -1280 .. 1280
-@@ -337,6 +368,7 @@
+@@ -340,6 +369,7 @@
  
  #define CFG_BLE_CORE_VERSION   (SHCI_C2_BLE_INIT_BLE_CORE_5_4)
  
@@ -124,7 +136,7 @@ index 49b957b..706ef5f 100644
  /******************************************************************************
   * Transport Layer
   ******************************************************************************/
-@@ -673,4 +705,5 @@ typedef enum
+@@ -676,4 +706,5 @@ typedef enum
  
  #define CFG_OTP_END_ADRESS      OTP_AREA_END_ADDR
  
@@ -306,5 +318,5 @@ index 8c059cf..21fa35f 100644
  }
 +#endif /* STM32WBxx */
 -- 
-2.34.1
+2.43.0
 
