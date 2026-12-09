@@ -22,6 +22,21 @@
 #include "STM32_WPAN/hw.h"
 #include "otp.h"
 
+#if !defined(CORE_CRITICAL_SECTION)
+/* Provided by the core since 3.2.0 */
+static inline uint32_t core_critical_enter(void)
+{
+  uint32_t primask = __get_PRIMASK();
+  __disable_irq();
+  return primask;
+}
+
+static inline void core_critical_exit(uint32_t primask)
+{
+  __set_PRIMASK(primask);
+}
+#endif
+
 HCISharedMemTransportClass HCISharedMemTransport;
 #if !defined(ARDUINO_NUCLEO_WB15CC) && !defined(ARDUINO_P_NUCLEO_WB55RG) &&\
     !defined(ARDUINO_STM32WB5MM_DK) && !defined(ARDUINO_P_NUCLEO_WB55_USB_DONGLE)
@@ -611,7 +626,9 @@ void HCISharedMemTransportClass::start_ble_rf(void)
 void HCISharedMemTransportClass::stm32wb_reset(void)
 {
   // Reset IPCC
+  uint32_t primask = core_critical_enter();
   LL_AHB3_GRP1_EnableClock(LL_AHB3_GRP1_PERIPH_IPCC);
+  core_critical_exit(primask);
 
   LL_C1_IPCC_ClearFlag_CHx(
     IPCC,
