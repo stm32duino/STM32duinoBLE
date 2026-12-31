@@ -889,6 +889,12 @@ void HCIClass::handleEventPkt(uint8_t /*plen*/, uint8_t pdata[])
     ATT.removeConnection(disconnComplete->handle, disconnComplete->reason);
     L2CAPSignaling.removeConnection(disconnComplete->handle, disconnComplete->reason);
 
+    // The controller drops the packets of a closed connection without reporting
+    // them as completed: do not keep waiting for them
+    if (!ATT.connected()) {
+      _pendingPkt = 0;
+    }
+
     if (GAP.advertising())
     {
       HCI.leSetAdvertiseEnable(0x01);
